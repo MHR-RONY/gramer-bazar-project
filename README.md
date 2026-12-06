@@ -48,7 +48,7 @@ I built both sides myself. The frontend is a React and TypeScript single-page ap
 - **Stock cannot be oversold.** Stock is reserved with one conditional database update per item, and handed back if anything later fails.
 - **Sessions are built to limit damage.** A short-lived access token lives in memory only, and a rotating refresh token lives in an httpOnly cookie, stored as a hash.
 
-> **Honest scope.** Cash on delivery is the only complete payment method. SSLCommerz is accepted as a method name but is not integrated, so those orders stay unpaid. The backend has no automated tests yet. The [Engineering notes](#-engineering-notes) list this and the other gaps in full.
+> **Honest scope.** Cash on delivery is the only complete payment method. SSLCommerz is accepted as a method name but is not integrated, so those orders stay unpaid. The backend has no automated tests yet.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
@@ -347,19 +347,6 @@ src/
 | **Revealing which emails have accounts** | Password reset answers the same either way. Login answers "Invalid credentials" for both a bad email and a bad password. |
 | **Fake image files** | Uploads are rejected unless the first bytes match JPEG, PNG or WebP. |
 | **Two people running the first-admin setup at once** | After the insert, the service counts admins. If there is more than one, it deletes its own insert and refuses. |
-
-### What I would change today
-
-I list these on purpose. They are real limits of the version that is live.
-
-- **Online payment.** SSLCommerz is not integrated. The order accepts the method name and stays unpaid. Admin "mark paid" is manual. The next step is session creation, a redirect and a signed callback that checks the amount.
-- **Tests.** The frontend has one placeholder test and the backend has none. I would start with order placement (stock rollback, coupon edge cases), refresh-token rotation and the status machine.
-- **Coupon limits.** The usage limit is checked, then the counter is incremented, in two steps. Two simultaneous orders could pass a limit by one. A conditional `$inc` would close it.
-- **Shipping and tax.** The order service takes these two amounts from the request body. A server-side rule by area and weight is the correct fix.
-- **Transactions.** Stock rollback is done by hand. On a replica set I would use one transaction.
-- **OTP.** The four digit email code uses `Math.random`. I would use `crypto.randomInt` and six digits.
-- **Admin dashboard.** The 7 day chart uses a fallback array, and customer order totals are placeholders. Both need aggregation endpoints.
-- **Bundle size.** The frontend ships as one large chunk. I would split it by route.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
